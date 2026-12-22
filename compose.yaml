@@ -4,9 +4,11 @@ services:
   nardeboon:
     image: nardeboonhq/nardeboon:latest # or ghcr.io/nardeboonio/nardeboon:latest
     container_name: nardeboon
-    hostname: my-server # the device's name in your network
+    network_mode: host # the host itself joins, under its own name; without it, only this container does
     environment:
       NB_AUTH_KEY: nbk-… # an auth key from your dashboard (Devices, Add device), needed only the first time
+      # NB_HOSTNAME: my-server # another name in your network than the host's own
+      # NB_UP_ARGS: --advertise-exit-node # or --advertise-routes=10.0.0.0/24; the host must forward (see the README)
     cap_add:
       - NET_ADMIN
     devices:
@@ -14,9 +16,6 @@ services:
     volumes:
       - nardeboon:/var/lib/nardeboon
     restart: unless-stopped
-    # As an exit node or subnet router, it uses the host's network:
-    # network_mode: host
-    # environment: NB_UP_ARGS: "--advertise-exit-node" (or --advertise-routes=10.0.0.0/24)
 
 volumes:
   nardeboon:

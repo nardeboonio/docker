@@ -3,8 +3,7 @@
 [Nardeboon](https://nardeboon.io) is a mesh VPN: it puts all your devices on one secure network, from anywhere, and gets through networks that block VPNs. This image runs a Nardeboon node in a container: a server, a NAS or any Linux host joins your network with one command.
 
 ```sh
-docker run -d --name nardeboon \
-  --hostname my-server \
+docker run -d --name nardeboon --network host \
   --cap-add NET_ADMIN --device /dev/net/tun \
   -v nardeboon:/var/lib/nardeboon \
   -e NB_AUTH_KEY=nbk-… \
@@ -12,7 +11,13 @@ docker run -d --name nardeboon \
   nardeboonhq/nardeboon:latest
 ```
 
-Get an auth key from your dashboard (**Devices → Add device**); it's needed only the first time, since the node keeps its keys in the `nardeboon` volume. The device appears in your network as `my-server`.
+Get an auth key from your dashboard (**Devices → Add device**); it's needed only the first time, since the node keeps its keys in the `nardeboon` volume.
+
+`--network host` puts the host itself on your network, under its own name: your other devices reach its SSH, its web pages and the ports its containers publish, at its Nardeboon address. Without it, only the container joins, and nothing on the host answers there.
+
+If the host runs a firewall such as ufw, let your network in: `sudo ufw allow in on nardeboon0`.
+
+If yours already runs without `--network host`, remove the container (`docker rm -f nardeboon`) and run your command again with it added. The node's keys are in the volume, so it stays the same device, at the same address. Keep its `--hostname` too, or the device takes the host's name.
 
 The same image is on GitHub's registry too, as `ghcr.io/nardeboonio/nardeboon`.
 
@@ -21,7 +26,7 @@ The same image is on GitHub's registry too, as `ghcr.io/nardeboonio/nardeboon`.
 | Variable | |
 |---|---|
 | `NB_AUTH_KEY` | An auth key (`nbk-…`), to join a network the first time. |
-| `NB_HOSTNAME` | The device's name (default: the container's hostname). |
+| `NB_HOSTNAME` | The device's name (default: the container's hostname; with `--network host` that's the host's own, unless `--hostname` gives another). |
 | `NB_ACCEPT_DNS` | `true` to point the container's DNS at Nardeboon (default: `false`). |
 | `NB_UP_ARGS` | More for `nardeboon up`, e.g. `--advertise-exit-node` or `--advertise-routes=10.0.0.0/24`. |
 | `NB_DAEMON_ARGS` | More for the node itself, e.g. `--log-level debug`. |
@@ -32,7 +37,7 @@ The CLI is in the container: `docker exec nardeboon nardeboon status`.
 
 ## As an exit node or subnet router
 
-Give it the host's network, and let the host forward:
+Let the host forward, and say what the node offers in `NB_UP_ARGS`:
 
 ```sh
 sudo sysctl -w net.ipv4.ip_forward=1 net.ipv6.conf.all.forwarding=1
@@ -78,12 +83,18 @@ Documentation: [nardeboon.io/docs](https://nardeboon.io/docs).
 [نردبون](https://nardeboon.io) همه‌ی دستگاه‌هایتان را در یک شبکه‌ی امن کنار هم می‌گذارد، از هر جا، حتی روی شبکه‌هایی که VPN را می‌بندند. این image یک نود نردبون را در container اجرا می‌کند:
 
 ```sh
-docker run -d --name nardeboon --hostname my-server \
+docker run -d --name nardeboon --network host \
   --cap-add NET_ADMIN --device /dev/net/tun \
   -v nardeboon:/var/lib/nardeboon -e NB_AUTH_KEY=nbk-… \
   --restart unless-stopped nardeboonhq/nardeboon:latest
 ```
 
 کلید auth را از داشبورد بگیرید (**دستگاه‌ها ← افزودن دستگاه**). فقط بار اول لازم است.
+
+گزینه‌ی ‎`--network host` خود میزبان را با نام خودش وارد شبکه‌تان می‌کند تا دستگاه‌های دیگرتان به SSH، صفحه‌های وب و پورت‌های containerهایش برسند. بدون آن فقط container وارد می‌شود و در آن نشانی چیزی از میزبان جواب نمی‌دهد.
+
+اگر میزبان فایروالی مثل ufw دارد، به شبکه‌تان اجازه‌ی ورود بدهید: `sudo ufw allow in on nardeboon0`
+
+اگر الان بدون ‎`--network host` اجرایش کرده‌اید، container را پاک کنید (`docker rm -f nardeboon`) و دستور خودتان را با آن دوباره بزنید. کلیدهای نود در volume می‌مانند، پس همان دستگاه با همان نشانی می‌ماند. ‎`--hostname` را هم نگه دارید، وگرنه دستگاه نام میزبان را می‌گیرد.
 
 همین image در رجیستری GitHub هم هست: `ghcr.io/nardeboonio/nardeboon`.
