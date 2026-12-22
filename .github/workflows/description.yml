@@ -33,7 +33,7 @@ jobs:
           echo "::add-mask::$jwt"
           sed -E "s|\]\(([^):#]+)\)|](${BASE}\1)|g" README.md > page.md
           jq -n --rawfile full page.md \
-            --arg short "Nardeboon's node in a container: a server, a NAS or any Linux host joins your network." \
+            --arg short "A mesh VPN node in a container: a server, a NAS or any Linux host joins your Nardeboon network." \
             '{full_description: $full, description: $short}' |
             curl -fsS -X PATCH -H "Authorization: Bearer $jwt" -H "Content-Type: application/json" \
               --data-binary @- https://hub.docker.com/v2/repositories/nardeboonhq/nardeboon/ > /dev/null

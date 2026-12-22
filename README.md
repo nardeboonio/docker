@@ -1,6 +1,6 @@
 # Nardeboon in Docker
 
-[Nardeboon](https://nardeboon.io) puts all your devices on one secure network, from anywhere, and gets through networks that block VPNs. This image runs a Nardeboon node in a container: a server, a NAS or any Linux host joins your network with one command.
+[Nardeboon](https://nardeboon.io) is a mesh VPN: it puts all your devices on one secure network, from anywhere, and gets through networks that block VPNs. This image runs a Nardeboon node in a container: a server, a NAS or any Linux host joins your network with one command.
 
 ```sh
 docker run -d --name nardeboon \
