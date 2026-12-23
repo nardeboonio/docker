@@ -37,10 +37,20 @@ The CLI is in the container: `docker exec nardeboon nardeboon status`.
 
 ## As an exit node or subnet router
 
-Let the host forward, and say what the node offers in `NB_UP_ARGS`:
+Let the host forward, and keep it so:
 
 ```sh
-sudo sysctl -w net.ipv4.ip_forward=1 net.ipv6.conf.all.forwarding=1
+echo 'net.ipv4.ip_forward = 1' | sudo tee /etc/sysctl.d/99-ip-forward.conf
+echo 'net.ipv6.conf.all.forwarding = 1' | sudo tee -a /etc/sysctl.d/99-ip-forward.conf
+```
+
+Then restart the host once: Docker [drops forwarded traffic](https://docs.docker.com/engine/network/packet-filtering-firewalls/#docker-on-a-router) when it had to turn forwarding on itself. On a server that takes its IPv6 route from router advertisements, see [Exit nodes](https://nardeboon.io/docs/guides/exit-nodes#on-linux) before the second line.
+
+If the host runs ufw, allow the forwarded traffic there too, with the host's internet interface in place of `eth0` (for a subnet, the interface on its side): `sudo ufw route allow in on nardeboon0 out on eth0`.
+
+Say what the node offers in `NB_UP_ARGS`:
+
+```sh
 docker run -d --name nardeboon --network host \
   --cap-add NET_ADMIN --device /dev/net/tun \
   -v nardeboon:/var/lib/nardeboon \
